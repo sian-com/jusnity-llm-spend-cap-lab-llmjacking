@@ -4,7 +4,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-export BASE_URL="http://127.0.0.1:${LAB_PORT:-50960}"
+export BASE_URL="http://127.0.0.1:${LAB_PORT:-60120}"
 
 python3 - <<'PY'
 import json, os, secrets, sys, threading, time, urllib.error, urllib.request

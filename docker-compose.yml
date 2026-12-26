@@ -1,4 +1,4 @@
-name: jusnity-llm-spend-cap-lab
+name: jusnity-llm-spend-cap-lab-main
 
 services:
   gateway:
@@ -15,7 +15,7 @@ services:
       model:
         condition: service_healthy
     ports:
-      - "127.0.0.1:${LAB_PORT:-50960}:8000"
+      - "127.0.0.1:${LAB_PORT:-60120}:8000"
     volumes:
       - state:/state
     networks: [frontend, backend]

@@ -1,0 +1,14 @@
+{
+  "models": {
+    "demo-basic": 1,
+    "demo-premium": 20,
+    "demo-offline": 1
+  },
+  "default_limits": {"hour_limit": 2000, "day_limit": 6000},
+  "keys": [
+    {"key_id": "ops-admin", "role": "admin", "key": "demo-admin-key-0001"},
+    {"key_id": "app-chat", "role": "inference", "key": "demo-chat-key-0001", "models": ["demo-basic"], "hour_limit": 3000, "day_limit": 10000},
+    {"key_id": "app-report", "role": "inference", "key": "demo-report-key-0001", "models": ["demo-basic", "demo-premium"], "hour_limit": 8000, "day_limit": 20000},
+    {"key_id": "nightly-batch", "role": "inference", "key": "demo-batch-key-0001", "models": ["demo-basic", "demo-offline"]}
+  ]
+}

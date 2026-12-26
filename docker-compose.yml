@@ -1,0 +1,54 @@
+name: jusnity-llm-spend-cap-lab
+
+services:
+  gateway:
+    build: ./gateway
+    environment:
+      # すべて教材用の架空の値。検査では、起動した側の環境変数で別の値に差し替える。
+      # CONFIG が空なら gateway/config.json を使う（同じ形の JSON を渡すと、モデル・キー・上限を差し替えられる）。
+      CONFIG: ${LAB_CONFIG:-}
+      PROVIDER_KEY: ${LAB_PROVIDER_KEY:-demo-provider-key-0001}
+      # 〈1時間〉の長さ（秒）。時間の上限が戻ることを短い時間で確かめるための設定
+      HOUR_SECONDS: ${LAB_HOUR_SECONDS:-3600}
+      MODEL_URL: http://model:9000
+    depends_on:
+      model:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${LAB_PORT:-50960}:8000"
+    volumes:
+      - state:/state
+    networks: [frontend, backend]
+    init: true
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 128
+
+  # 模擬モデルサーバー：固定の応答だけを返す。ホストには公開せず、外部への通信もできない。
+  model:
+    build: ./model
+    environment:
+      PROVIDER_KEY: ${LAB_PROVIDER_KEY:-demo-provider-key-0001}
+      MODEL_DELAY_MS: ${LAB_MODEL_DELAY_MS:-300}
+    networks: [backend]
+    init: true
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 128m
+    pids_limit: 128
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/ready', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  state:
+
+networks:
+  frontend:
+  backend:
+    internal: true
